@@ -297,6 +297,13 @@ async function checkPost(post, { apps, posts, app }) {
     else if (b.items || b.ol) texts.push(...(b.items ?? b.ol));
     else if (b.head && b.rows) texts.push(...b.head, ...b.rows.flat());
     else if (b.h1) h1s++;
+    else if (b.download) {
+      // Download section: store buttons come from the app data (AC), never from the post.
+      const target = apps.value.find((x) => appSlug(x) === b.download);
+      if (!target) fail(`body[${i}] download block names unknown app "${b.download}"`);
+      else if (!target.appStoreLink && !target.playStoreLink) fail(`body[${i}] download block: ${target.name} has no store links`);
+      texts.push(...[b.title, b.text, b.link ?? `[See](/apps/${b.download})`].filter(Boolean));
+    }
     else if (!b.img) fail(`body[${i}] is not a known block: ${JSON.stringify(b).slice(0, 80)}`);
   }
   if (h1s) fail("body contains an h1; the title is the only h1");

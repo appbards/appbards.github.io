@@ -34,6 +34,7 @@ and `guide` (`{title, description}` for that card).
 | `{"img", "alt", "w", "h"}` | Centered image, max 420 px, lazy |
 | `{"img", "alt", "w", "h", "caption", "maxW"?}` | Captioned figure with rounded border; `maxW` sets display width (320 for phone screenshots) |
 | `{"head": [...], "rows": [[...]], "caption"?}` | Table; first cell of each row is a row header |
+| `{"download": "<app-slug>", "title"?, "text"?, "link"?}` | Compact download card: `title` as h2 (default "Get <app>"), `text` paragraph, the app's App Store / Google Play buttons from its `AC` entry (shared `$storeLinks`, so store URLs and Play attribution are never copied into posts), then `link` (default "[See <app> and its features](/apps/<slug>)"). Use one per article, only when the user's text has a download/CTA spot |
 
 `w`/`h` must equal the file's real pixel size (the script checks), so the browser reserves the
 right space and nothing is distorted. There is no h1 block: the title is the only h1.
