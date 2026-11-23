@@ -309,6 +309,8 @@ try {
     const head = await readHead(page);
     const headline = await page.$eval("#root main h1", (el) => el.textContent.trim());
     const datePublished = await page.$eval("#root main time", (el) => el.dateTime);
+    // An optional "Updated" date in the byline (post.updated) becomes dateModified.
+    const dateModified = (await page.$$eval("#root main time[data-modified]", (els) => els[0]?.dateTime)) || datePublished;
     const canonical = ORIGIN + route;
     const organization = { "@type": "Organization", name: SITE_NAME, url: `${ORIGIN}/` };
 
@@ -326,7 +328,7 @@ try {
         description: head.description,
         image: head.image,
         datePublished,
-        dateModified: datePublished,
+        dateModified,
         url: canonical,
         mainEntityOfPage: canonical,
         inLanguage: "en-US",

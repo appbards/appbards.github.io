@@ -42,7 +42,7 @@ const PROTECTED = ["app-ads.txt", "privacy-policy", "assets/analytics.js", "robo
 // Display dates as DD.MM.YYYY; posts store ISO dates.
 const DATE_FN_OLD = '$date=e=>new Date(e+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"})';
 const DATE_FN_NEW = '$date=e=>e.split("-").reverse().join(".")';
-const POST_KEYS = ["slug", "title", "metaTitle", "description", "excerpt", "category", "date", "image", "hero", "body"];
+const POST_KEYS = ["slug", "title", "metaTitle", "description", "excerpt", "category", "date", "updated", "image", "hero", "body"];
 
 let failed = false;
 const ok = (msg) => console.log(`  ok    ${msg}`);
@@ -257,6 +257,7 @@ async function checkPost(post, { apps, posts, app }) {
   for (const key of Object.keys(post)) if (!POST_KEYS.includes(key)) warn(`unknown post field "${key}" (renderer ignores it)`);
   if (post.slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug)) fail(`slug "${post.slug}" is not lowercase kebab-case`);
   if (post.date && (!/^\d{4}-\d{2}-\d{2}$/.test(post.date) || isNaN(Date.parse(post.date)))) fail(`date "${post.date}" is not ISO YYYY-MM-DD`);
+  if (post.updated && (!/^\d{4}-\d{2}-\d{2}$/.test(post.updated) || isNaN(Date.parse(post.updated)) || post.updated < post.date)) fail(`updated "${post.updated}" must be an ISO date on or after date`);
   if (post.metaTitle?.length > 60) warn(`metaTitle is ${post.metaTitle.length} chars (search results show about 60)`);
   if (post.description?.length > 160) warn(`description is ${post.description.length} chars (aim for 160 or fewer)`);
   if (/AppBards/.test(JSON.stringify(post))) fail('brand written "AppBards"; use "App Bards"');
@@ -576,7 +577,7 @@ async function cmdValidate([slug]) {
     check(b.description === post.description, "JSON-LD description");
     check(b.image === post.image, "JSON-LD image");
     check(b.datePublished === post.date, `JSON-LD datePublished ${b.datePublished}`);
-    check(/^\d{4}-\d{2}-\d{2}/.test(b.dateModified ?? ""), "JSON-LD dateModified is ISO");
+    check(b.dateModified === (post.updated ?? post.date), `JSON-LD dateModified ${b.dateModified}`);
     check(b.mainEntityOfPage === canonical, "JSON-LD mainEntityOfPage");
     check(b.inLanguage === "en-US", "JSON-LD inLanguage en-US");
     check(b.author?.name === "App Bards" && b.publisher?.name === "App Bards", "JSON-LD author and publisher App Bards");

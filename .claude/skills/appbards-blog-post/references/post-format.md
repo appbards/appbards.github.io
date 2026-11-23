@@ -15,6 +15,7 @@ real example.
 | `excerpt` | no | Blog index card text (falls back to `description`) |
 | `category` | no | Shown after the date on the index and in the byline |
 | `date` | yes | ISO `YYYY-MM-DD`; also datePublished/dateModified |
+| `updated` | no | ISO `YYYY-MM-DD`, only after a substantive revision; shown as "Updated" in the byline and used as JSON-LD dateModified (defaults to `date`) |
 | `image` | yes | Absolute `https://appbards.com/...` URL; og:image, twitter:image, JSON-LD image |
 | `hero` | no | `{src, srcSet?, alt, w, h, caption?}` featured figure under the byline and the index thumbnail |
 | `body` | yes | Array of blocks (below) |
